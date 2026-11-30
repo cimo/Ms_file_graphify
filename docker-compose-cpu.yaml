@@ -1,0 +1,54 @@
+services:
+  cimo_ms_file_graphify_db:
+    container_name: cimo-ms-file-graphify-db
+    env_file:
+      - ./env/local.env
+      - ./env/local.secret.env
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    shm_size: "2gb"
+    image: pgvector/pgvector:pg14
+    volumes:
+      - ./:${PATH_ROOT}
+      - ms_cronjob-volume:${PATH_ROOT}certificate/:ro
+    entrypoint:
+      - /bin/sh
+      - ${PATH_ROOT}docker/entrypoint_postgresql.sh
+  cimo_ms_file_graphify_cpu:
+    container_name: cimo-ms-file-graphify-cpu
+    env_file:
+      - ./env/local.env
+      - ./env/local.secret.env
+    environment:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      GALLIUM_DRIVER: "llvmpipe"
+      MESA_LOADER_DRIVER_OVERRIDE: "llvmpipe"
+    shm_size: "2gb"
+    build:
+      context: ./
+      dockerfile: ./docker/${DOCKERFILE}
+      args:
+        _ENV_NAME: ${ENV_NAME}
+        _DOMAIN: ${DOMAIN}
+        _TIME_ZONE: ${TIME_ZONE}
+        _LANG: ${LANG}
+        _SERVER_PORT: ${SERVER_PORT}
+        _PATH_ROOT: ${PATH_ROOT}
+        _PATH_CERTIFICATE_PEM: ${MS_FG_PATH_CERTIFICATE_PEM}
+        _DEVICE: "cpu"
+    ports:
+      - 127.0.0.1:${SERVER_PORT}:${SERVER_PORT}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./:${PATH_ROOT}
+      - ./certificate/:/usr/local/share/ca-certificates/:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+      - /mnt/wslg:/mnt/wslg
+      - /usr/lib/wsl/lib:/usr/lib/wsl/lib
+    depends_on:
+      - cimo_ms_file_graphify_db
+volumes:
+  ms_cronjob-volume:

@@ -1,0 +1,4 @@
+numpy==2.4.3
+psycopg2-binary==2.9.10
+pgvector==0.3.6
+sentencepiece==0.2.1
