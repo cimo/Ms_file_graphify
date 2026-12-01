@@ -192,7 +192,7 @@ export default class Service {
             }
         });
 
-        this.app.post("/api/search", Ca.authenticationMiddleware, async (request: Request, response: Response) => {
+        this.app.post("/api/search", this.limiter, Ca.authenticationMiddleware, async (request: Request, response: Response) => {
             const body = request.body as modelService.IapiSearchBody;
 
             const owner = body.owner;
@@ -207,7 +207,7 @@ export default class Service {
             }
         });
 
-        this.app.post("/api/delete", Ca.authenticationMiddleware, async (request: Request, response: Response) => {
+        this.app.post("/api/delete", this.limiter, Ca.authenticationMiddleware, async (request: Request, response: Response) => {
             const body = request.body as modelService.IapiDeleteBody;
 
             const owner = body.owner;
@@ -220,7 +220,7 @@ export default class Service {
             }
         });
 
-        this.app.post("/api/rename", Ca.authenticationMiddleware, async (request: Request, response: Response) => {
+        this.app.post("/api/rename", this.limiter, Ca.authenticationMiddleware, async (request: Request, response: Response) => {
             const body = request.body as modelService.IapiRenameBody;
 
             const owner = body.owner;
