@@ -58,6 +58,7 @@ modelList=(
     "google/embeddinggemma-300m/onnx/model.onnx_data"
     "google/embeddinggemma-300m/onnx/tokenizer.model"
     "urchade/gliner_multi-v2.1/onnx/model.onnx"
+    "urchade/gliner_multi-v2.1/onnx/model.onnx_data"
     "urchade/gliner_multi-v2.1/onnx/spm.model"
     "baai/bge-reranker-v2-m3/onnx/model.onnx"
     "baai/bge-reranker-v2-m3/onnx/model.onnx_data"
