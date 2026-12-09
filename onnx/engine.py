@@ -711,7 +711,7 @@ class Engine:
     def _logicFileSelect(self, database, owner, fileName):
         result = 0
 
-        name = self._utilReplaceTableName(f"{owner}_rag_file")
+        name = self._utilReplaceTableName(f"{owner}_file")
 
         queryRow = database.execute(f'SELECT id FROM "{name}" WHERE name = %s AND status = %s', (fileName, "ok")).fetchone()
 
@@ -728,7 +728,7 @@ class Engine:
         for a in range(len(fileList)):
             fileNameObject[fileList[a]["id"]] = fileList[a]["name"]
 
-        tableName = self._utilReplaceTableName(f"{owner}_rag")
+        tableName = self._utilReplaceTableName(f"{owner}_citation")
 
         queryRowList = database.execute(
             f'SELECT chunk, file_id, embedding <-> %s AS distance FROM "{tableName}" ORDER BY distance LIMIT %s',
@@ -752,7 +752,7 @@ class Engine:
         for a in range(len(fileList)):
             fileNameObject[fileList[a]["id"]] = fileList[a]["name"]
 
-        tableName = self._utilReplaceTableName(f"{owner}_rag")
+        tableName = self._utilReplaceTableName(f"{owner}_citation")
 
         queryRowList = database.execute(
             f'SELECT chunk, file_id, embedding <-> %s AS distance FROM "{tableName}" WHERE file_id = %s ORDER BY distance LIMIT 1',
@@ -776,7 +776,7 @@ class Engine:
         for a in range(len(fileList)):
             fileNameObject[fileList[a]["id"]] = fileList[a]["name"]
 
-        tableName = self._utilReplaceTableName(f"{owner}_rag")
+        tableName = self._utilReplaceTableName(f"{owner}_citation")
 
         for a in range(len(entityList)):
             term = self._utilNodeNormalize(entityList[a])
@@ -813,7 +813,7 @@ class Engine:
         for a in range(len(fileList)):
             fileNameObject[fileList[a]["id"]] = fileList[a]["name"]
 
-        tableName = self._utilReplaceTableName(f"{owner}_rag")
+        tableName = self._utilReplaceTableName(f"{owner}_citation")
 
         clauseList = []
         parameterList = [fileId]
@@ -840,7 +840,7 @@ class Engine:
         resultList = []
 
         if fileId > 0:
-            tableName = self._utilReplaceTableName(f"{owner}_rag_node")
+            tableName = self._utilReplaceTableName(f"{owner}_node")
 
             queryList = database.execute(f'SELECT name, name_normalized, description FROM "{tableName}" WHERE file_id = %s', (fileId,)).fetchall()
 
@@ -852,7 +852,7 @@ class Engine:
     def _logicNodeMatch(self, database, owner, termList):
         resultList = []
 
-        tableName = self._utilReplaceTableName(f"{owner}_rag_node")
+        tableName = self._utilReplaceTableName(f"{owner}_node")
 
         likeList = []
 
@@ -889,7 +889,7 @@ class Engine:
         resultList = []
 
         if len(nameNormalizedList) > 0:
-            tableName = self._utilReplaceTableName(f"{owner}_rag_node")
+            tableName = self._utilReplaceTableName(f"{owner}_node")
 
             placeholder = ",".join("%s" for a in range(len(nameNormalizedList)))
 
@@ -918,7 +918,7 @@ class Engine:
         resultList = []
 
         if len(nameNormalizedList) > 0:
-            tableName = self._utilReplaceTableName(f"{owner}_rag_node")
+            tableName = self._utilReplaceTableName(f"{owner}_node")
 
             placeholder = ",".join("%s" for a in range(len(nameNormalizedList)))
 
@@ -936,7 +936,7 @@ class Engine:
         resultObject = {}
 
         if len(nameNormalizedList) > 0:
-            tableName = self._utilReplaceTableName(f"{owner}_rag_edge")
+            tableName = self._utilReplaceTableName(f"{owner}_edge")
 
             placeholder = ",".join("%s" for a in range(len(nameNormalizedList)))
 
@@ -957,7 +957,7 @@ class Engine:
     def _logicNodeVecMatch(self, database, owner, queryText, queryVector):
         resultList = []
 
-        tableName = self._utilReplaceTableName(f"{owner}_rag_node_vec")
+        tableName = self._utilReplaceTableName(f"{owner}_node_vec")
 
         queryRowList = database.execute(
             f'SELECT name, name_normalized, description, embedding <-> %s AS distance FROM "{tableName}" ORDER BY distance LIMIT %s',
@@ -1004,7 +1004,7 @@ class Engine:
         resultList = []
 
         if fileId > 0:
-            tableName = self._utilReplaceTableName(f"{owner}_rag_edge")
+            tableName = self._utilReplaceTableName(f"{owner}_edge")
 
             queryList = database.execute(f'SELECT id, description FROM "{tableName}" WHERE file_id = %s', (fileId,)).fetchall()
 
@@ -1017,8 +1017,8 @@ class Engine:
         resultList = []
 
         if len(seedList) > 0:
-            tableNameEdge = self._utilReplaceTableName(f"{owner}_rag_edge")
-            tableNameVec = self._utilReplaceTableName(f"{owner}_rag_edge_vec")
+            tableNameEdge = self._utilReplaceTableName(f"{owner}_edge")
+            tableNameVec = self._utilReplaceTableName(f"{owner}_edge_vec")
 
             limit = len(seedList) * self.embeddinggemmaGraphLimitPerSeed
 
@@ -1066,7 +1066,7 @@ class Engine:
         return resultList
 
     def _tableFileCreate(self, database, owner):
-        name = self._utilReplaceTableName(f"{owner}_rag_file")
+        name = self._utilReplaceTableName(f"{owner}_file")
 
         database.execute(f'CREATE TABLE IF NOT EXISTS "{name}" (id SERIAL PRIMARY KEY, name TEXT NOT NULL UNIQUE, status TEXT NOT NULL DEFAULT \'\')')
         database.execute(f'ALTER TABLE "{name}" ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT \'\'')
@@ -1074,7 +1074,7 @@ class Engine:
     def _tableFileInsert(self, database, owner, fileName):
         result = 0
 
-        name = self._utilReplaceTableName(f"{owner}_rag_file")
+        name = self._utilReplaceTableName(f"{owner}_file")
 
         queryRow = database.execute(f'INSERT INTO "{name}" (name) VALUES (%s) ON CONFLICT (name) DO NOTHING RETURNING id', (fileName,)).fetchone()
 
@@ -1084,7 +1084,7 @@ class Engine:
         return result
 
     def _tableFileComplete(self, database, owner, fileId):
-        name = self._utilReplaceTableName(f"{owner}_rag_file")
+        name = self._utilReplaceTableName(f"{owner}_file")
 
         if fileId > 0:
             database.execute(f'UPDATE "{name}" SET status = %s WHERE id = %s', ("ok", fileId))
@@ -1092,7 +1092,7 @@ class Engine:
     def _tableFileUpdate(self, owner, database, fileNameNew, fileName):
         result = 0
 
-        name = self._utilReplaceTableName(f"{owner}_rag_file")
+        name = self._utilReplaceTableName(f"{owner}_file")
 
         queryRow = database.execute(f'UPDATE "{name}" SET name = %s WHERE name = %s RETURNING id', (fileNameNew, fileName)).fetchone()
 
@@ -1102,7 +1102,7 @@ class Engine:
         return result
 
     def _tableCitationCreate(self, database, owner):
-        name = self._utilReplaceTableName(f"{owner}_rag")
+        name = self._utilReplaceTableName(f"{owner}_citation")
 
         database.execute(f'CREATE TABLE IF NOT EXISTS "{name}" (id SERIAL PRIMARY KEY, file_id INTEGER, chunk TEXT NOT NULL, embedding vector({self.embeddinggemmaVectorDimension}))')
         database.execute(f'CREATE INDEX IF NOT EXISTS "{name}_chunk" ON "{name}" USING gin (lower(chunk) gin_trgm_ops)')
@@ -1110,7 +1110,7 @@ class Engine:
         database.execute(f'CREATE INDEX IF NOT EXISTS "{name}_embedding" ON "{name}" USING hnsw (embedding vector_l2_ops)')
 
     def _tableCitationInsert(self, database, owner, fileId, chunk, embeddingList):
-        name = self._utilReplaceTableName(f"{owner}_rag")
+        name = self._utilReplaceTableName(f"{owner}_citation")
 
         if fileId > 0:
             embedding = numpy.array(embeddingList, dtype=numpy.float32)
@@ -1118,14 +1118,14 @@ class Engine:
             database.execute(f'INSERT INTO "{name}" (file_id, chunk, embedding) VALUES (%s, %s, %s)', (fileId, chunk, embedding))
 
     def _tableNodeCreate(self, database, owner):
-        name = self._utilReplaceTableName(f"{owner}_rag_node")
+        name = self._utilReplaceTableName(f"{owner}_node")
 
         database.execute(f'CREATE TABLE IF NOT EXISTS "{name}" (id SERIAL PRIMARY KEY, file_id INTEGER, name TEXT NOT NULL, name_normalized TEXT NOT NULL, type TEXT NOT NULL, description TEXT NOT NULL, UNIQUE (file_id, name_normalized))')
         database.execute(f'CREATE INDEX IF NOT EXISTS "{name}_normalized" ON "{name}" USING gin (name_normalized gin_trgm_ops)')
         database.execute(f'CREATE INDEX IF NOT EXISTS "{name}_file" ON "{name}" (file_id)')
 
     def _tableNodeInsert(self, database, owner, fileId, name, type, description):
-        tableName = self._utilReplaceTableName(f"{owner}_rag_node")
+        tableName = self._utilReplaceTableName(f"{owner}_node")
 
         if fileId > 0:
             database.execute(
@@ -1135,19 +1135,19 @@ class Engine:
             )
 
     def _tableNodeUpdate(self, owner, database, fileNameNew, fileId, fileName):
-        tableName = self._utilReplaceTableName(f"{owner}_rag_node")
+        tableName = self._utilReplaceTableName(f"{owner}_node")
 
         database.execute(f'UPDATE "{tableName}" SET name = %s, name_normalized = %s WHERE file_id = %s AND name = %s AND type = %s', (fileNameNew, self._utilNodeNormalize(fileNameNew), fileId, fileName, "file"))
 
     def _tableNodeVecCreate(self, database, owner):
-        name = self._utilReplaceTableName(f"{owner}_rag_node_vec")
+        name = self._utilReplaceTableName(f"{owner}_node_vec")
 
         database.execute(f'CREATE TABLE IF NOT EXISTS "{name}" (id SERIAL PRIMARY KEY, file_id INTEGER, name TEXT NOT NULL, name_normalized TEXT NOT NULL, description TEXT NOT NULL, embedding vector({self.embeddinggemmaVectorDimension}))')
         database.execute(f'CREATE INDEX IF NOT EXISTS "{name}_file" ON "{name}" (file_id)')
         database.execute(f'CREATE INDEX IF NOT EXISTS "{name}_embedding" ON "{name}" USING hnsw (embedding vector_l2_ops)')
 
     def _tableNodeVecInsert(self, database, owner, fileId, name, nameNormalized, description, embeddingList):
-        tableName = self._utilReplaceTableName(f"{owner}_rag_node_vec")
+        tableName = self._utilReplaceTableName(f"{owner}_node_vec")
 
         if fileId > 0:
             embedding = numpy.array(embeddingList, dtype=numpy.float32)
@@ -1155,7 +1155,7 @@ class Engine:
             database.execute(f'INSERT INTO "{tableName}" (file_id, name, name_normalized, description, embedding) VALUES (%s, %s, %s, %s, %s)', (fileId, name, nameNormalized, description, embedding))
 
     def _tableEdgeCreate(self, database, owner):
-        name = self._utilReplaceTableName(f"{owner}_rag_edge")
+        name = self._utilReplaceTableName(f"{owner}_edge")
 
         database.execute(f'CREATE TABLE IF NOT EXISTS "{name}" (id SERIAL PRIMARY KEY, file_id INTEGER, source TEXT NOT NULL, target TEXT NOT NULL, description TEXT NOT NULL, source_normalized TEXT NOT NULL, target_normalized TEXT NOT NULL)')
         database.execute(f'CREATE INDEX IF NOT EXISTS "{name}_source" ON "{name}" (source_normalized)')
@@ -1163,7 +1163,7 @@ class Engine:
         database.execute(f'CREATE INDEX IF NOT EXISTS "{name}_file" ON "{name}" (file_id)')
 
     def _tableEdgeInsert(self, database, owner, fileId, relation):
-        name = self._utilReplaceTableName(f"{owner}_rag_edge")
+        name = self._utilReplaceTableName(f"{owner}_edge")
 
         if fileId > 0:
             database.execute(
@@ -1172,7 +1172,7 @@ class Engine:
             )
 
     def _tableEdgeVecCreate(self, database, owner):
-        name = self._utilReplaceTableName(f"{owner}_rag_edge_vec")
+        name = self._utilReplaceTableName(f"{owner}_edge_vec")
 
         database.execute(f'CREATE TABLE IF NOT EXISTS "{name}" (id SERIAL PRIMARY KEY, file_id INTEGER, edge_id INTEGER, embedding vector({self.embeddinggemmaVectorDimension}))')
         database.execute(f'CREATE INDEX IF NOT EXISTS "{name}_file" ON "{name}" (file_id)')
@@ -1180,7 +1180,7 @@ class Engine:
         database.execute(f'CREATE INDEX IF NOT EXISTS "{name}_embedding" ON "{name}" USING hnsw (embedding vector_l2_ops)')
 
     def _tableEdgeVecInsert(self, database, owner, fileId, edgeId, embeddingList):
-        tableName = self._utilReplaceTableName(f"{owner}_rag_edge_vec")
+        tableName = self._utilReplaceTableName(f"{owner}_edge_vec")
 
         if fileId > 0:
             embedding = numpy.array(embeddingList, dtype=numpy.float32)
@@ -1198,27 +1198,27 @@ class Engine:
         database.commit()
 
     def _tableDelete(self, database, owner, fileName):
-        tableNameRagEdgeVec = self._utilReplaceTableName(f"{owner}_rag_edge_vec")
-        tableNameRagEdge = self._utilReplaceTableName(f"{owner}_rag_edge")
-        tableNameRagNodeVec = self._utilReplaceTableName(f"{owner}_rag_node_vec")
-        tableNameRagNode = self._utilReplaceTableName(f"{owner}_rag_node")
-        tableNameRag = self._utilReplaceTableName(f"{owner}_rag")
-        tableNameRagFile = self._utilReplaceTableName(f"{owner}_rag_file")
+        tableNameEdgeVec = self._utilReplaceTableName(f"{owner}_edge_vec")
+        tableNameEdge = self._utilReplaceTableName(f"{owner}_edge")
+        tableNameNodeVec = self._utilReplaceTableName(f"{owner}_node_vec")
+        tableNameNode = self._utilReplaceTableName(f"{owner}_node")
+        tableNameCitation = self._utilReplaceTableName(f"{owner}_citation")
+        tableNameFile = self._utilReplaceTableName(f"{owner}_file")
 
-        existsRow = database.execute("SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = %s)", (f"{owner}_rag_file",)).fetchone()
+        existsRow = database.execute("SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = %s)", (f"{owner}_file",)).fetchone()
 
         if fileName != "" and existsRow[0]:
-            queryRow = database.execute(f'SELECT id FROM "{tableNameRagFile}" WHERE name = %s', (fileName,)).fetchone()
+            queryRow = database.execute(f'SELECT id FROM "{tableNameFile}" WHERE name = %s', (fileName,)).fetchone()
 
             if queryRow is not None:
                 fileId = queryRow[0]
 
-                database.execute(f'DELETE FROM "{tableNameRagEdgeVec}" WHERE file_id = %s', (fileId,))
-                database.execute(f'DELETE FROM "{tableNameRagEdge}" WHERE file_id = %s', (fileId,))
-                database.execute(f'DELETE FROM "{tableNameRagNodeVec}" WHERE file_id = %s', (fileId,))
-                database.execute(f'DELETE FROM "{tableNameRagNode}" WHERE file_id = %s', (fileId,))
-                database.execute(f'DELETE FROM "{tableNameRag}" WHERE file_id = %s', (fileId,))
-                database.execute(f'DELETE FROM "{tableNameRagFile}" WHERE id = %s', (fileId,))
+                database.execute(f'DELETE FROM "{tableNameEdgeVec}" WHERE file_id = %s', (fileId,))
+                database.execute(f'DELETE FROM "{tableNameEdge}" WHERE file_id = %s', (fileId,))
+                database.execute(f'DELETE FROM "{tableNameNodeVec}" WHERE file_id = %s', (fileId,))
+                database.execute(f'DELETE FROM "{tableNameNode}" WHERE file_id = %s', (fileId,))
+                database.execute(f'DELETE FROM "{tableNameCitation}" WHERE file_id = %s', (fileId,))
+                database.execute(f'DELETE FROM "{tableNameFile}" WHERE id = %s', (fileId,))
 
                 database.commit()
 
@@ -1544,7 +1544,7 @@ class Engine:
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>RAG graphify</title>
+        <title>Graphify</title>
         <style>
             html, body { margin: 0; padding: 0; height: 100%; background: #1e1e1e; font-family: sans-serif; }
             #index { position: fixed; top: 0; left: 0; width: 240px; height: 100%; overflow-y: auto; box-sizing: border-box; padding: 8px; background: #252526; color: #ffffff; font-size: 13px; }
@@ -1783,12 +1783,12 @@ class Engine:
         nodeList = []
         edgeList = []
 
-        existsRow = database.execute("SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = %s)", (f"{owner}_rag_node",)).fetchone()
+        existsRow = database.execute("SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = %s)", (f"{owner}_node",)).fetchone()
 
         if existsRow[0]:
-            nodeTableName = self._utilReplaceTableName(f"{owner}_rag_node")
-            edgeTableName = self._utilReplaceTableName(f"{owner}_rag_edge")
-            fileTableName = self._utilReplaceTableName(f"{owner}_rag_file")
+            nodeTableName = self._utilReplaceTableName(f"{owner}_node")
+            edgeTableName = self._utilReplaceTableName(f"{owner}_edge")
+            fileTableName = self._utilReplaceTableName(f"{owner}_file")
 
             fileNameObject = {}
 
@@ -1925,12 +1925,12 @@ class Engine:
 
         database = Database()
 
-        tableNameRagFile = self._utilReplaceTableName(f"{owner}_rag_file")
+        tableNameFile = self._utilReplaceTableName(f"{owner}_file")
 
-        existsRow = database.execute("SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = %s)", (f"{owner}_rag_file",)).fetchone()
+        existsRow = database.execute("SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = %s)", (f"{owner}_file",)).fetchone()
 
         if existsRow[0]:
-            fileQueryList = database.execute(f'SELECT id, name FROM "{tableNameRagFile}"').fetchall()
+            fileQueryList = database.execute(f'SELECT id, name FROM "{tableNameFile}"').fetchall()
 
             fileList = []
 
@@ -2054,7 +2054,7 @@ class Engine:
 
         database.execute("SELECT pg_advisory_lock(hashtext(%s))", (owner,))
 
-        existsRow = database.execute("SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = %s)", (f"{owner}_rag_file",)).fetchone()
+        existsRow = database.execute("SELECT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = %s)", (f"{owner}_file",)).fetchone()
 
         fileId = self._tableFileUpdate(owner, database, fileNameNew, fileName) if existsRow[0] else 0
 
