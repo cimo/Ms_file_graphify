@@ -1,7 +1,6 @@
 import os
 import shutil
 import subprocess
-import numpy
 
 stderrFileDescriptor = os.dup(2)
 nullFileDescriptor = os.open(os.devnull, os.O_WRONLY)
@@ -75,17 +74,13 @@ def onnxSessionBuild(pathModel):
 
     return inference
 
-def onnxMemoryRelease(onnxSession):
-    if memoryLimitObject["gpu"] == 0:
-        return
+def onnxRunOptionBuild():
+    result = onnxruntime.RunOptions()
 
-    runOption = onnxruntime.RunOptions()
+    if memoryLimitObject["gpu"] != 0:
+        result.add_run_config_entry("memory.enable_memory_arena_shrinkage", "gpu:0")
 
-    runOption.add_run_config_entry("memory.enable_memory_arena_shrinkage", "gpu:0")
-
-    inputNode = onnxSession.get_inputs()[0]
-
-    onnxSession.run(None, {inputNode.name: numpy.zeros([size if isinstance(size, int) else 1 for size in inputNode.shape], dtype=numpy.float32)}, runOption)
+    return result
 
 # Custom
 levelMemory = 0.8

@@ -11,7 +11,7 @@ from sentencepiece import sentencepiece_model_pb2 as sentencepieceModel
 sys.dont_write_bytecode = True
 
 # Source
-from helper import onnxSessionBuild
+from helper import onnxSessionBuild, onnxRunOptionBuild
 from database import Database
 
 class Engine:
@@ -170,7 +170,7 @@ class Engine:
 
         feedObject = {"input_ids": inputIds, "attention_mask": attentionMask}
 
-        embedding = self.onnxSessionEmbedding.run(["sentence_embedding"], feedObject)[0]
+        embedding = self.onnxSessionEmbedding.run(["sentence_embedding"], feedObject, self.runOption)[0]
 
         return embedding.tolist()
 
@@ -411,7 +411,7 @@ class Engine:
             "span_mask": spanMask
         }
 
-        logits = self.onnxSessionGliner.run(["logits"], feedObject)[0]
+        logits = self.onnxSessionGliner.run(["logits"], feedObject, self.runOption)[0]
 
         probability = 1.0 / (1.0 + numpy.exp(-logits[0]))
 
@@ -701,7 +701,7 @@ class Engine:
 
             feedObject = {"input_ids": inputIds, "attention_mask": attentionMask}
 
-            logits = self.onnxSessionReranker.run(["logits"], feedObject)[0]
+            logits = self.onnxSessionReranker.run(["logits"], feedObject, self.runOption)[0]
 
             for b in range(len(logits)):
                 scoreList[batchList[b]["index"]] = float(1.0 / (1.0 + numpy.exp(-logits[b][0])))
@@ -1842,6 +1842,12 @@ class Engine:
         html = self._htmlTemplate()
         return html.replace("__NODE_DATA__", json.dumps(nodeList, ensure_ascii=False)).replace("__EDGE_DATA__", json.dumps(edgeList, ensure_ascii=False)).replace("__JS_VIS__", visScript)
 
+    def load(self):
+        self.onnxSessionEmbedding = onnxSessionBuild(f"{self.pathModelEmbedding}model.onnx")
+        self.onnxSessionGliner = onnxSessionBuild(f"{self.pathModelGliner}model.onnx")
+        self.onnxSessionReranker = onnxSessionBuild(f"{self.pathModelReranker}model.onnx")
+        self.runOption = onnxRunOptionBuild()
+
     def store(self, owner, fileName, pathInput):
         result = "ko"
 
@@ -2141,15 +2147,17 @@ class Engine:
 
         self.sentencepieceEmbedding = sentencepiece.SentencePieceProcessor()
         self.sentencepieceEmbedding.Load(f"{self.pathModelEmbedding}tokenizer.model")
-        self.onnxSessionEmbedding = onnxSessionBuild(f"{self.pathModelEmbedding}model.onnx")
+        self.onnxSessionEmbedding = None
 
         self.sentencepieceGliner = sentencepiece.SentencePieceProcessor()
         self.sentencepieceGliner.LoadFromSerializedProto(proto.SerializeToString())
-        self.onnxSessionGliner = onnxSessionBuild(f"{self.pathModelGliner}model.onnx")
+        self.onnxSessionGliner = None
 
         self.sentencepieceReranker = sentencepiece.SentencePieceProcessor()
         self.sentencepieceReranker.Load(f"{self.pathModelReranker}sentencepiece.bpe.model")
-        self.onnxSessionReranker = onnxSessionBuild(f"{self.pathModelReranker}model.onnx")
+        self.onnxSessionReranker = None
+
+        self.runOption = None
 
         database = Database(True)
         database.close()

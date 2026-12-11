@@ -1,5 +1,8 @@
-import sys
 import os
+
+os.sched_setaffinity(0, range(max(1, os.cpu_count() // 2)))
+
+import sys
 import json
 import concurrent.futures
 import functools
@@ -19,6 +22,7 @@ def lineWrite(dataObject):
     fileOutput.flush()
 
 engineObject = engine.Engine()
+engineObject.load()
 
 executorThread = concurrent.futures.ThreadPoolExecutor()
 
